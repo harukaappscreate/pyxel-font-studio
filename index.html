@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pyxel Font Studio — かんたん日本語ドットフォント工房</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">あ</div>
+      <div>
+        <h1>Pyxel Font Studio</h1>
+        <p class="brand-sub">No-AI · 漢字かな黄金比 · 常用漢字 2,136字対応（クレジット表記不要）</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="openSavedBtn" class="btn btn-soft">マイ保存 (<span id="savedCountBadge">0</span>)</button>
+      <button id="openExportBtn" class="btn btn-primary">書き出す</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Ultra-Clean 2 Tabs -->
+    <section class="panel left-panel">
+      <nav class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-left-tab="create">つくる</button>
+        <button class="tab-btn" data-left-tab="char">1文字</button>
+      </nav>
+
+      <!-- Tab 1: Mood Map & Compact Visual Controls -->
+      <div id="leftCreatePane" class="tab-pane active">
+        <div class="control-block">
+          <div class="block-head">
+            <span class="block-title">ムード地図</span>
+            <div class="head-pills">
+              <span id="dimsBadge" class="mini-pill">16×16</span>
+              <span id="moodSummaryBadge" class="mini-pill">明朝メイン</span>
+              <button id="resetStyleBtn" class="btn-mini" title="初期状態にもどす (Ctrl/Cmd+Z でやり直し可)">リセット</button>
+            </div>
+          </div>
+          <div class="mood-wrap">
+            <canvas id="moodCanvas" width="320" height="132"></canvas>
+          </div>
+        </div>
+
+        <div class="dual-control-row">
+          <div class="control-block">
+            <div class="block-head"><span class="block-title">大きさ</span></div>
+            <div id="sizeGroup" class="pill-group compact">
+              <button class="pill-btn" data-size="12">12</button>
+              <button class="pill-btn" data-size="14">14</button>
+              <button class="pill-btn active" data-size="16">16</button>
+            </div>
+          </div>
+          <div class="control-block">
+            <div class="block-head"><span class="block-title">かたち（縦横比）</span></div>
+            <div id="shapeGroup" class="pill-group compact">
+              <button class="pill-btn" data-shape="tall">縦長</button>
+              <button class="pill-btn active" data-shape="square">正方形</button>
+              <button class="pill-btn" data-shape="wide">ワイド</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <div class="block-head">
+            <span class="block-title">線の太さ（漢字・かな連動）</span>
+            <span id="thicknessLabel" class="mini-pill">1.00</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-end">ほそめ</span>
+            <input id="thicknessSlider" type="range" min="0.72" max="1.32" step="0.02" value="1.00" />
+            <span class="slider-end">ふとめ</span>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <div class="block-head">
+            <span class="block-title">かなの大きさ（漢字10対かな比率）</span>
+            <span id="kanaScaleLabel" class="mini-pill">88%</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-end">小ぶり(80%)</span>
+            <input id="kanaScaleSlider" type="range" min="0.80" max="1.00" step="0.02" value="0.88" />
+            <span class="slider-end">同じ(100%)</span>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <div class="block-head"><span class="block-title">文字の間隔（字間）</span></div>
+          <div id="trackingGroup" class="pill-group compact">
+            <button class="pill-btn" data-tracking="0">つめ (0px)</button>
+            <button class="pill-btn active" data-tracking="1">ふつう (1px)</button>
+            <button class="pill-btn" data-tracking="2">ゆったり (2px)</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <div class="block-head"><span class="block-title">かざり</span></div>
+          <div id="ornamentGroup" class="pill-group compact">
+            <button class="pill-btn" data-ornament="none">なし</button>
+            <button class="pill-btn active" data-ornament="uroko">ウロコ</button>
+            <button class="pill-btn" data-ornament="serif">セリフ</button>
+            <button class="pill-btn" data-ornament="shadow">太め影</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <div class="block-head"><span class="block-title">あそび加工</span></div>
+          <div id="effectGroup" class="pill-group compact nowrap-row">
+            <button class="pill-btn active" data-effect="none">なし</button>
+            <button class="pill-btn" data-effect="slit">スリット</button>
+            <button class="pill-btn" data-effect="wobble">ゆらぎ</button>
+            <button class="pill-btn" data-effect="retro">レトロ</button>
+            <button class="pill-btn" data-effect="horror">ホラー</button>
+          </div>
+        </div>
+
+        <label class="toggle-card">
+          <input id="includeKanjiToggle" type="checkbox" checked />
+          <div>
+            <strong>常用漢字 2,136字をふくめる</strong>
+            <span>東雲フォント由来（Public Domain / クレジット表記不要）</span>
+          </div>
+        </label>
+      </div>
+
+      <!-- Tab 2: Single Character Editor + Mini Tools + Add Custom Char -->
+      <div id="leftCharPane" class="tab-pane">
+        <div class="char-toolbar">
+          <div class="char-picked">
+            <span id="activeCharBig" class="char-big-badge">勇</span>
+            <div>
+              <strong id="activeCharCode">U+52C7</strong>
+              <span id="activeCharKind" class="mini-pill">常用漢字</span>
+            </div>
+          </div>
+          <div class="char-jump-box">
+            <input id="charSelectInput" type="text" maxlength="2" placeholder="1文字" title="編集したい文字を入力" />
+            <button id="charSelectBtn" class="btn btn-soft btn-sm">選択</button>
+          </div>
+        </div>
+
+        <div class="add-char-row">
+          <input id="addCharInput" type="text" maxlength="2" placeholder="収録外の漢字や記号 (例: 龍 ☆)・空のマスから描きます" />
+          <button id="addCharBtn" class="btn btn-primary btn-sm">＋ 文字を追加</button>
+        </div>
+
+        <div class="mode-switch-row">
+          <div class="pill-group compact" id="charModeGroup">
+            <button class="pill-btn active" data-char-mode="pixel">ドット編集</button>
+            <button class="pill-btn" data-char-mode="skeleton">芯(骨格)編集</button>
+          </div>
+          <button id="charResetBtn" class="btn btn-soft btn-sm">リセット</button>
+        </div>
+
+        <p id="charModeHint" class="hint-text">マス目をクリック／ドラッグして1ドットずつ直せます。</p>
+
+        <div class="editor-stage">
+          <canvas id="charEditorCanvas" width="272" height="272"></canvas>
+        </div>
+
+        <div class="char-mini-tools">
+          <button id="charUndoBtn" class="btn btn-soft btn-sm" disabled>↩ 戻す</button>
+          <div class="nudge-pad" title="1px 移動">
+            <button class="btn btn-soft btn-sm nudge-btn" data-dx="-1" data-dy="0">←</button>
+            <button class="btn btn-soft btn-sm nudge-btn" data-dx="0" data-dy="-1">↑</button>
+            <button class="btn btn-soft btn-sm nudge-btn" data-dx="0" data-dy="1">↓</button>
+            <button class="btn btn-soft btn-sm nudge-btn" data-dx="1" data-dy="0">→</button>
+          </div>
+          <button id="ghostToggleBtn" class="btn btn-soft btn-sm">👻 元絵重ね</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Interactive Preview (Click char to edit) + Dual Scale + Full Glyph List -->
+    <section class="panel right-panel">
+      <div class="right-head">
+        <nav class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-right-tab="rpg">RPG会話</button>
+          <button class="tab-btn" data-right-tab="arcade">スコア</button>
+          <button class="tab-btn" data-right-tab="horror">ホラー</button>
+          <button class="tab-btn" data-right-tab="grid">全文字一覧 (<span id="totalCharCount">2414</span>)</button>
+        </nav>
+      </div>
+
+      <!-- Game Preview Pane -->
+      <div id="rightPreviewPane" class="right-pane active">
+        <div class="preview-frame">
+          <canvas id="previewCanvas" width="256" height="144" title="文字をクリックすると直接「1文字」編集へ移動します"></canvas>
+        </div>
+
+        <div class="native-1x-bar">
+          <span class="native-1x-label">実寸 (1x)</span>
+          <canvas id="native1xCanvas" width="380" height="26" title="文字をクリックすると「1文字」編集へ移動します"></canvas>
+          <span class="native-tip">文字クリックで直接修正可</span>
+        </div>
+
+        <div class="preview-controls">
+          <label class="field-inline grow">
+            <span>試し打ち</span>
+            <input id="sampleTextInput" type="text" value="「勇者の剣」炎と氷の魔法で、魔王に980ダメージ！" />
+          </label>
+          <div class="quick-sample-btns">
+            <button class="btn btn-soft btn-sm" data-sample="「勇者の剣」炎と氷の魔法で、魔王に980ダメージ！">バランス</button>
+            <button class="btn btn-soft btn-sm" data-sample="勇者は 炎の魔法を となえた!">RPGセリフ</button>
+          </div>
+          <label class="field-inline">
+            <span>色</span>
+            <select id="textColorSelect"></select>
+          </label>
+          <label class="check-inline">
+            <input id="outlineToggle" type="checkbox" checked />
+            <span>縁取り</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Full Character List Pane -->
+      <div id="rightGridPane" class="right-pane">
+        <div class="grid-controls">
+          <div id="gridFilterGroup" class="pill-group compact">
+            <button class="pill-btn active" data-filter="game_kanji">ゲーム漢字</button>
+            <button class="pill-btn" data-filter="kana">ひらがな・カタカナ</button>
+            <button class="pill-btn" data-filter="ascii">英数字</button>
+            <button class="pill-btn" data-filter="all_kanji">常用漢字ぜんぶ</button>
+            <button class="pill-btn" data-filter="edited">追加・編集済</button>
+          </div>
+          <div class="search-clear-wrap">
+            <input id="gridSearchInput" class="grid-search" type="text" placeholder="文字で検索 (例: 魔 あ)" />
+            <button id="gridSearchClearBtn" class="clear-x-btn" title="検索をクリア" hidden>×</button>
+          </div>
+        </div>
+        <div id="glyphGrid" class="glyph-grid"></div>
+        <div id="gridPager" class="grid-pager">
+          <button id="gridPrevBtn" class="btn btn-soft btn-sm">前へ</button>
+          <span id="gridPageInfo">1 / 1</span>
+          <button id="gridNextBtn" class="btn btn-soft btn-sm">次へ</button>
+        </div>
+      </div>
+
+      <!-- 1-Line Readability Bar -->
+      <footer class="readability-bar">
+        <div class="readability-info">
+          <span id="lintBadge" class="lint-pill pass">100点</span>
+          <span id="lintSummaryText">読みやすさバッチリ！漢字とかなの均衡も良好です</span>
+        </div>
+        <button id="autoFixBtn" class="btn btn-magic">✨ 自動でお直し</button>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Modal: My Collection + JSON Recipe File Save/Load -->
+  <div id="savedModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>マイ保存＆設定ファイル</h2>
+        <button class="icon-close" data-close-modal="savedModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="save-form-row">
+          <input id="saveSlotNameInput" type="text" placeholder="保存名 (例: はるかRPG明朝)" />
+          <button id="saveSlotBtn" class="btn btn-primary">ブラウザに保存</button>
+        </div>
+        <div class="json-io-row">
+          <button id="exportJsonBtn" class="btn btn-soft btn-sm">設定ファイル保存 (.json)</button>
+          <button id="importJsonBtn" class="btn btn-soft btn-sm">設定ファイル読込 (.json)</button>
+          <input id="importJsonFile" type="file" accept=".json,application/json" hidden />
+        </div>
+        <div id="jsonStatusMsg" class="export-status" hidden></div>
+        <div id="savedList" class="saved-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Export Center -->
+  <div id="exportModal" class="modal-backdrop" hidden>
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2>フォント・画像を書き出す</h2>
+        <button class="icon-close" data-close-modal="exportModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="meta-grid">
+          <label class="field-stack">
+            <span>フォント名</span>
+            <input id="exportFontNameInput" type="text" placeholder="My RPG Mincho 16" />
+          </label>
+          <label class="field-stack">
+            <span>作者名（任意）</span>
+            <input id="exportAuthorInput" type="text" placeholder="入れたときだけフォントに書きます" />
+          </label>
+        </div>
+
+        <div class="scope-box">
+          <span class="block-title">書き出す文字の範囲</span>
+          <div id="exportScopeGroup" class="pill-group">
+            <button class="pill-btn active" data-scope="all">常用漢字ぜんぶ入り (<span id="scopeAllCount">2414</span>字)</button>
+            <button class="pill-btn" data-scope="kana">英数＋かなのみ (<span id="scopeCoreCount">278</span>字 · 軽量)</button>
+          </div>
+        </div>
+
+        <div class="export-sections">
+          <div class="export-group">
+            <h3>🎮 Pyxel ゲーム用</h3>
+            <div class="export-btn-row">
+              <button id="dlMainBdfBtn" class="btn btn-primary">本体 .bdf</button>
+              <button id="dlOutlineBdfBtn" class="btn btn-soft">縁取り .bdf</button>
+              <button id="copyPyxelCodeBtn" class="btn btn-soft">Pyxelコードをコピー</button>
+            </div>
+            <div class="export-btn-row">
+              <button id="dlCodeMakerZipBtn" class="btn btn-soft">Code Maker 用 .zip</button>
+              <span class="export-hint">Pyxel Code Maker の LOAD で開いて、RUN で試せます</span>
+            </div>
+          </div>
+
+          <div class="export-group">
+            <h3>🖼️ 画像で保存 (PNG)</h3>
+            <div class="export-btn-row">
+              <button id="dlPreviewPngBtn" class="btn btn-soft">試着画面 PNG</button>
+              <button id="dlSpecimenPngBtn" class="btn btn-soft">全文字 見本シート PNG</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="exportStatusBanner" class="export-status" hidden></div>
+        <pre id="pyxelSnippetBox" class="snippet-box" hidden></pre>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
