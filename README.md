@@ -12,7 +12,9 @@
 
 ## 使い方
 
-`index.html` をそのまま開くと動きません（データを読み込むため）。フォルダで簡単なサーバーを立てて開いてください。
+**ブラウザで開くだけで使えます：https://harukaappscreate.github.io/pyxel-font-studio/**
+
+手元で動かすときは、`index.html` をそのまま開くと動きません（データを読み込むため）。フォルダで簡単なサーバーを立てて開いてください。
 
 ```sh
 cd pyxel-font-studio
@@ -92,7 +94,7 @@ node tools/export_bdf.mjs my_font.bdf '{"size":12,"author":"your_name"}'
 Pyxel Font Studio is a browser tool for making Japanese pixel fonts (BDF) for [Pyxel](https://github.com/kitao/pyxel). No AI, no install.
 
 - Exports 2,414 characters: ASCII (95) and kana/punctuation (183) drawn from the tool's own stroke skeletons, plus the 2,136 Joyo kanji taken from the public-domain Shinonome font (12 / 14 / 16 px).
-- Run it with a local server (`python3 -m http.server`), then open `http://localhost:8000/`.
+- Try it in your browser: https://harukaappscreate.github.io/pyxel-font-studio/ (or run it locally with `python3 -m http.server` and open `http://localhost:8000/`).
 - Exports: main `.bdf`, outline `.bdf`, a project `.zip` that opens directly in [Pyxel Code Maker](https://kitao.dev/pyxel/code-maker/), PNG previews, a ready-to-run Pyxel snippet, and `.json` recipes.
 - Checked: exported BDF loads and renders in Pyxel 3.0.5; desktop Chrome and a 390 px phone width.
 
